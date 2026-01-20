@@ -147,7 +147,7 @@ public class GeoMarkerManager : MonoBehaviour
 
     }
 
-    //удаление самого последнего маркера
+    //Удаление самого последнего маркера
     public void RemoveLastMarker()
     {
         if (_database.Markers.Count == 0) {
@@ -240,35 +240,9 @@ public class GeoMarkerManager : MonoBehaviour
         }
     }
 
-    // ???
-    private bool IsPointerOverUI(Vector2 screenPos)
-    {
-        var eventData = new PointerEventData(EventSystem.current)
-        {
-            position = screenPos
-        };
-
-        var results = new List<RaycastResult>();
-        EventSystem.current.RaycastAll(eventData, results);
-
-        foreach (var result in results)
-        {
-            if (result.gameObject.GetComponent<UnityEngine.UI.Button>() != null)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    // Проверка того, что маркер можно тапнуть 
+    // Взаимодействие с маркером
     private void TryTapOnMarker(Vector2 screenPos)
     {
-        if (IsPointerOverUI(screenPos))
-        {
-            return;
-        }
         Ray ray = _arCamera.ScreenPointToRay(screenPos);
         if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity))
         {
@@ -281,7 +255,7 @@ public class GeoMarkerManager : MonoBehaviour
         }
     }
 
-    // ???
+    // Удаление маркера
     public void OnMarkerTapped(GeoMarker marker)
     {
         if (marker == null || marker.Data == null) return;

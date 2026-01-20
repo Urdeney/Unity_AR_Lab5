@@ -1541,10 +1541,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   markerPrefab: {fileID: 4409555327275709708, guid: 644785430e5c7184c870eaa7ef1707da, type: 3}
-  maxVisibleMarkers: 5
   maxDistance: 10
   logsTxtField: {fileID: 1797776537}
-  showDebugUI: 1
   _database:
     Markers: []
 --- !u!114 &1154184898
