@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -22,6 +23,7 @@ public class GeoMarkerManager : MonoBehaviour
 
     [Header("Settings")]
     [SerializeField] private GameObject markerPrefab;
+    [SerializeField] private GameObject arrowMarker;
     [SerializeField] private float maxDistance = 200f;
 
     [SerializeField] private TMP_Text logsTxtField;
@@ -79,10 +81,12 @@ public class GeoMarkerManager : MonoBehaviour
     {
         if (!_isInitialized) return;
 
+        SetupArrowMarker();
+
         if (Input.touchCount > 0 && Input.GetTouch(0).phase == TouchPhase.Began)
         {
             Vector2 touchPos = Input.GetTouch(0).position;
-            TryTapOnMarker(touchPos);
+            TapOnMarker(touchPos);
         }
     }
 
@@ -114,10 +118,6 @@ public class GeoMarkerManager : MonoBehaviour
             return;
         }
 
-        // Проверяем лимит перед добавлением
-        RemoveLastMarker();
-
-
         var data = new MarkerData
         {
             Latitude = _cameraHelper.Latitude,
@@ -127,7 +127,7 @@ public class GeoMarkerManager : MonoBehaviour
 
 
         var newObject = Instantiate(markerPrefab, Vector3.zero, Quaternion.identity);
-        var geoComp = newObject.GetComponent<GeoMarker>(); // errror
+        var geoComp = newObject.GetComponent<GeoMarker>();
         geoComp.Data = data;
 
 
@@ -240,8 +240,35 @@ public class GeoMarkerManager : MonoBehaviour
         }
     }
 
+    //Отрисовка подсказки к ближайшему маркеру
+    private void SetupArrowMarker() {
+        if (!IsInitialized) { return; }
+
+        var lastMarker = _database.Markers
+           .OrderBy(m => m.Timestamp)
+           .LastOrDefault();
+
+        if (lastMarker == null) { return; }
+
+        var lastActiveMarker = _activeMarkers.FirstOrDefault(m =>
+            m != null &&
+            m.GetComponent<GeoMarker>()?.Data == lastMarker);
+
+        var targetDirection = (lastActiveMarker.transform.position - _arCamera.transform.position).normalized;
+        targetDirection.z = 0f;
+        var currentDirection = arrowMarker.transform.forward;
+
+        if (currentDirection != targetDirection)
+        {
+            float angle = Vector3.Angle(currentDirection, targetDirection);
+            Vector3 rotationAxis = Vector3.Cross(currentDirection, targetDirection);
+            arrowMarker.transform.Rotate(rotationAxis, angle, Space.World);
+        }
+
+    }
+
     // Взаимодействие с маркером
-    private void TryTapOnMarker(Vector2 screenPos)
+    private void TapOnMarker(Vector2 screenPos)
     {
         Ray ray = _arCamera.ScreenPointToRay(screenPos);
         if (Physics.Raycast(ray, out RaycastHit hit, Mathf.Infinity))
@@ -249,24 +276,24 @@ public class GeoMarkerManager : MonoBehaviour
             var geoMarker = hit.collider.GetComponent<GeoMarker>();
             if (geoMarker != null)
             {
-                OnMarkerTapped(geoMarker);
+                logsTxtField.text += $"You tapped on a marker with coordinates {geoMarker.Data.Latitude}:{geoMarker.Data.Longitude} ";
                 return;
             }
         }
     }
 
-    // Удаление маркера
-    public void OnMarkerTapped(GeoMarker marker)
-    {
-        if (marker == null || marker.Data == null) return;
+    //// При вхождении в зону маркера
+    //public void OnMarkerTapped(GeoMarker marker)
+    //{
+    //    if (marker == null || marker.Data == null) return;
 
-        if (_activeMarkers.Contains(marker.gameObject))
-        {
-            _activeMarkers.Remove(marker.gameObject);
-            Destroy(marker.gameObject);
-        }
+    //    if (_activeMarkers.Contains(marker.gameObject))
+    //    {
+    //        _activeMarkers.Remove(marker.gameObject);
+    //        Destroy(marker.gameObject);
+    //    }
 
-        _database.Markers.Remove(marker.Data);
-        SaveMarkers();
-    }
+    //    _database.Markers.Remove(marker.Data);
+    //    SaveMarkers();
+    //}
 }

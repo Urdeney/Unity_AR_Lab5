@@ -259,6 +259,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7671113609547587700}
   - component: {fileID: 7150543393272417719}
+  - component: {fileID: 2969688292355856543}
   m_Layer: 0
   m_Name: My Sign Post
   m_TagString: Untagged
@@ -300,6 +301,27 @@ MonoBehaviour:
     Latitude: 0
     Longitude: 0
     Timestamp: 
+--- !u!65 &2969688292355856543
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4409555327275709708}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1.8185927, y: 3.305794, z: 1}
+  m_Center: {x: 0.0078347325, y: -1.0422508, z: 0}
 --- !u!1 &8261232421059726096
 GameObject:
   m_ObjectHideFlags: 0
@@ -325,7 +347,7 @@ Transform:
   m_GameObject: {fileID: 8261232421059726096}
   serializedVersion: 2
   m_LocalRotation: {x: 0.38268343, y: 0.92387956, z: -0, w: 0}
-  m_LocalPosition: {x: 0, y: -0.83, z: 0.03}
+  m_LocalPosition: {x: 0, y: -0.25, z: 0.03}
   m_LocalScale: {x: 1.221, y: 1.221, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -445,7 +467,7 @@ Transform:
   m_GameObject: {fileID: 8878076441120294933}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: 0, y: -0.8299999, z: 0.033}
+  m_LocalPosition: {x: 0, y: -0.25, z: 0.033}
   m_LocalScale: {x: 0.173, y: 1, z: 0.173}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -519,7 +541,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4151103194941246, guid: ce971711b1127b94d858994998d95b94, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.7749995
+      value: -1.1949996
       objectReference: {fileID: 0}
     - target: {fileID: 4151103194941246, guid: ce971711b1127b94d858994998d95b94, type: 3}
       propertyPath: m_LocalPosition.z
