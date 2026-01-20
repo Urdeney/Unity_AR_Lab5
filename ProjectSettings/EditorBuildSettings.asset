@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/LabWork5.unity
-    guid: 25fa24d44aff88845b6a467338ed1bf4
+    path: Assets/Scenes/AR_Lab5.unity
+    guid: 1d599a3168be9d546a3b8e056a0546f6
   m_configObjects:
     Niantic.Lightship.AR.LightshipSettings: {fileID: 11400000, guid: 0ae7c87640d73644da7b533ae54dcfa7, type: 2}
     UnityEditor.XR.ARCore.ARCoreSettings: {fileID: 11400000, guid: 27931b2a5ed97f04bb75fe856a1d2ffe, type: 2}
