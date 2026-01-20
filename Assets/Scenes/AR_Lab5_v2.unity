@@ -567,7 +567,7 @@ MonoBehaviour:
   deleteButton: {fileID: 1085826296}
   interactButton: {fileID: 1874259830}
   logsTxtField: {fileID: 1797776537}
-  markerManager: {fileID: 1154184897}
+  markerManager: {fileID: 1154184899}
 --- !u!1 &278671848
 GameObject:
   m_ObjectHideFlags: 0
@@ -1439,7 +1439,7 @@ GameObject:
   - component: {fileID: 1154184895}
   - component: {fileID: 1154184892}
   - component: {fileID: 1154184891}
-  - component: {fileID: 1154184897}
+  - component: {fileID: 1154184899}
   m_Layer: 0
   m_Name: XR Origin
   m_TagString: Untagged
@@ -1533,24 +1533,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PlanePrefab: {fileID: 0}
   m_DetectionMode: -1
---- !u!114 &1154184897
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1154184890}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0f2207be9b89a7c428eb05e271ececc9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  markerPrefab: {fileID: 4409555327275709708, guid: 644785430e5c7184c870eaa7ef1707da, type: 3}
-  arrowMarker: {fileID: 1081938666}
-  maxDistance: 10
-  logsTxtField: {fileID: 1797776537}
-  _database:
-    Markers: []
 --- !u!114 &1154184898
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1564,6 +1546,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ActionAssets: []
+--- !u!114 &1154184899
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1154184890}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ba5f5e02e435c843a2ebd4d37c538e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  markerPrefab: {fileID: 4409555327275709708, guid: 644785430e5c7184c870eaa7ef1707da, type: 3}
+  arrowMarker: {fileID: 1081938666}
+  maxDistance: 200
+  logsTxtField: {fileID: 1797776537}
+  _database:
+    Markers: []
 --- !u!1 &1230322100
 GameObject:
   m_ObjectHideFlags: 0
