@@ -14,6 +14,9 @@ using System.Threading.Tasks;
 
 public class AddNewObject : MonoBehaviour
 {
+    [Header("Manager")]
+    [SerializeField] private WorldObjects worldManager;
+
     [SerializeField] private ARWorldPositioningObjectHelper _objectHelper;
     [SerializeField] private ARWorldPositioningManager _positioningManager;
     [SerializeField] private ARWorldPositioningCameraHelper _cameraHelper;
@@ -25,8 +28,16 @@ public class AddNewObject : MonoBehaviour
 
     [SerializeField] private GameObject markerObject;
     [SerializeField] private TMP_Text debugTxt;
+
+
+    private string _savePath;
+
     private int current_id = 0;
 
+    void Awake() {
+        _savePath = Path.Combine(Application.persistentDataPath, "location_markers.json");
+    }
+    
     // Start is called before the first frame update
     void Start()
     {
@@ -34,10 +45,12 @@ public class AddNewObject : MonoBehaviour
         clearLogButton.onClick.AddListener(clearlogs);
         deleteAllButton.onClick.AddListener(deleteAllMarkers);
 
-        while (PlayerPrefs.HasKey(current_id.ToString()))
-        {
-            current_id++;
-        }
+     
+
+        //while (PlayerPrefs.HasKey(current_id.ToString()))
+        //{
+        //    current_id++;
+        //}
     }
 
      void SpawnOnClick()
