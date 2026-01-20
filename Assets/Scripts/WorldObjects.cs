@@ -14,36 +14,39 @@ using UnityEngine.XR.ARFoundation;
 using Niantic.Lightship.AR.PersistentAnchors;
 
 
+[RequireComponent(typeof(ARWorldPositioningManager))]
 public class WorldObjects : MonoBehaviour
 {
-
     [SerializeField] private GameObject _possibleObjectPlace;
-    [SerializeField] private List<LatLong> _latLongs = new();
+    [SerializeField] private List<LocationMarkerData> locationMarkersList = new List<LocationMarkerData>();
+
     [SerializeField] private ARWorldPositioningManager _positioningManager;
     [SerializeField] private ARWorldPositioningObjectHelper _objectHelper;
     [SerializeField] private ARWorldPositioningCameraHelper _cameraHelper;
     [SerializeField] private ARCameraManager _cameraManager;
     [SerializeField] private ARLocationManager _locManager;
-    [SerializeField] private GameObject arrow;
+
+    [SerializeField] private GameObject arrowObject;
 
     [SerializeField] private TMP_Text debugTxt;
+
     private int current_id = 0;
     private List<GameObject> instantiateObjects = new();
-    private bool statusLodaing = false;
+    private bool statusLoading = false;
     // Start is called before the first frame update
     void Start()
     {
         _positioningManager.OnStatusChanged += OnStatusChanged;
-        _cameraHelper = _cameraManager.GetComponent<ARWorldPositioningCameraHelper>(); //may be Camera
+        _cameraHelper = _cameraManager.GetComponent<ARWorldPositioningCameraHelper>(); // getting Camera
 
         _locManager.locationTrackingStateChanged += OnTrackingStatusChanged;
     }
 
     void Update()
     {
-        if (statusLodaing)
+        if (statusLoading)
         {
-            if (_latLongs.Count == 0 )
+            if (locationMarkersList.Count == 0 )
             {
                 //debugTxt.text = "No Coordinates found";
                 return;
@@ -53,32 +56,28 @@ public class WorldObjects : MonoBehaviour
             float myLongitude = (float)_cameraHelper.Longitude;
             float myAltitude = (float)_cameraHelper.Altitude;
 
-            LatLong nearest_anchor = _latLongs[0];
+            LocationMarkerData nearestMarker = locationMarkersList[0];
             double min_dist = 20000000000.0;
-            foreach (var anchor in _latLongs)
+            foreach (var marker in locationMarkersList)
             {
-                var currnet_dist = dist(anchor.lat, myAltitude, anchor.lon, myLongitude);
+                var currnet_dist = Dist(marker.latitude, myAltitude, marker.lontitude, myLongitude);
                 if (currnet_dist < min_dist)
                 {
                     min_dist = currnet_dist;
-                    nearest_anchor = anchor;
+                    nearestMarker = marker;
                 }
             }
 
-            Vector3 vecToNearestAnchor = new Vector3(nearest_anchor.lat - myLatitude, nearest_anchor.lon - myLongitude, nearest_anchor.alt - myAltitude);
-            double vecToNearestAnchor_mod = Math.Sqrt(vecToNearestAnchor.x * vecToNearestAnchor.x + vecToNearestAnchor.y * vecToNearestAnchor.y + vecToNearestAnchor.z * vecToNearestAnchor.z);
+            Vector3 vecToNearestMarker = new Vector3(nearestMarker.latitude - myLatitude, nearestMarker.lontitude - myLongitude, nearestMarker.altitude - myAltitude);
+            double vecToNearestMarker_mod = Math.Sqrt(vecToNearestMarker.x * vecToNearestMarker.x + vecToNearestMarker.y * vecToNearestMarker.y + vecToNearestMarker.z * vecToNearestMarker.z);
 
             Vector3 vecCamera = _cameraHelper.Forward;
             double vecCamera_mod = Math.Sqrt(vecCamera.x * vecCamera.x + vecCamera.y * vecCamera.y + vecCamera.z * vecCamera.z);
 
             //vecCamera.scalar
-            //Vector3 scalarMult = Vector3.Multiply(vecToNearestAnchor, vecCamera);
-            //double currentAngle = Math.Acos((scalarMult) / (vecToNearestAnchor_mod * vecCamera_mod));
+            //Vector3 scalarMult = Vector3.Multiply(vecToNearestMarker, vecCamera);
+            //double currentAngle = Math.Acos((scalarMult) / (vecToNearestMarker_mod * vecCamera_mod));
             //arrow.transform.rotation = Quaternion.Euler(0, (float) currentAngle, 0);
-        }
-        else
-        {
-            //debugTxt.text = "status loading failed";
         }
     } 
 
@@ -89,7 +88,6 @@ public class WorldObjects : MonoBehaviour
 
     void OnStatusChanged(WorldPositioningStatus status)
     {
-        //throw new System.NotImplementedException();
         Debug.Log("Status changed to " + status);  
         debugTxt.text += "Status changed to " + status + "\n";
 
@@ -101,9 +99,9 @@ public class WorldObjects : MonoBehaviour
 
     IEnumerator awaitSomeSec()
     {
-        _cameraHelper = _cameraManager.GetComponent<ARWorldPositioningCameraHelper>(); //may be Camera
+        _cameraHelper = _cameraManager.GetComponent<ARWorldPositioningCameraHelper>();
         yield return new WaitForSeconds(1.0f);
-        statusLodaing = true;
+        statusLoading = true;
 
         float myLatitude = (float)_cameraHelper.Latitude;
         float myLongitude = (float)_cameraHelper.Longitude;
@@ -123,25 +121,26 @@ public class WorldObjects : MonoBehaviour
             float readAlt = PlayerPrefs.GetFloat(current_id.ToString());
             current_id++;
 
-            double dist_result = dist(myLatitude, readLat, myLongitude, readLon);
-            if (dist_result < 50) {
-                LatLong ReadLatLong = new LatLong(readLat, readLon, readAlt);
-                _latLongs.Add(ReadLatLong);
+            double DistResult = Dist(myLatitude, readLat, myLongitude, readLon);
+
+            if (DistResult < 50) {
+                LocationMarkerData ReadLatLong = new LocationMarkerData(readLat, readLon, readAlt);
+                locationMarkersList.Add(ReadLatLong);
             }
         }
-        debugTxt.text += "Loaded " + (current_id / 3) + " anchors\n";
+        debugTxt.text += "Loaded " + (current_id / 3) + " markers\n";
 
 
-        foreach (var gpsCoord in _latLongs)
+        foreach (var gpsCoord in locationMarkersList)
         {
             GameObject newObject = Instantiate(_possibleObjectPlace);
-            _objectHelper.AddOrUpdateObject(newObject, gpsCoord.lat, gpsCoord.lon, gpsCoord.alt, Quaternion.identity);
-            Debug.Log($"Added {newObject.name} with latitude {gpsCoord.lat}, longitude {gpsCoord.lon} and altitude {gpsCoord.alt}");
-            debugTxt.text += $"Added {newObject.name} with latitude {gpsCoord.lat}, longitude {gpsCoord.lon} and altitude {gpsCoord.alt}\n";
+            _objectHelper.AddOrUpdateObject(newObject, gpsCoord.latitude, gpsCoord.lontitude, gpsCoord.altitude, Quaternion.identity);
+            Debug.Log($"Added {newObject.name} with latitude {gpsCoord.latitude}, longitude {gpsCoord.lontitude} and altitude {gpsCoord.altitude}");
+            debugTxt.text += $"Added {newObject.name} with latitude {gpsCoord.latitude}, longitude {gpsCoord.lontitude} and altitude {gpsCoord.altitude}\n";
         }
     }
 
-    double dist(float lat1, float lat2, float lon1, float lon2)
+    double Dist(float lat1, float lat2, float lon1, float lon2)
     {
         double l1 = lat1, l2 = lat2;
         double f1 = lon1, f2 = lon2;
@@ -152,7 +151,7 @@ public class WorldObjects : MonoBehaviour
         double distance = d * 6371 * 1000;
         debugTxt.text += "Dist (deg) =  " + distance + "\n";
         */
-        double d = Math.Acos(Math.Sin(degToRad(l1)) * Math.Sin(degToRad(l2)) + Math.Cos(degToRad(l1)) * Math.Cos(degToRad(l2)) * Math.Cos(degToRad(f1 - f2)));
+        double d = Math.Acos(Math.Sin(DegToRad(l1)) * Math.Sin(DegToRad(l2)) + Math.Cos(DegToRad(l1)) * Math.Cos(DegToRad(l2)) * Math.Cos(DegToRad(f1 - f2)));
         double distance = d * 6371 * 1000;
         debugTxt.text += "Dist (rad) =  " + distance + "\n";
         /*
@@ -167,23 +166,31 @@ public class WorldObjects : MonoBehaviour
         return distance;
     }
 
-    double degToRad(double deg)
+    double DegToRad(double deg)
     {
         return deg * Math.PI / 180;
     }
 }
 
 [System.Serializable]
-public struct LatLong
+public class LocationMarkerData
 {
-    public float lat;
-    public float lon;
-    public float alt;
+    public float latitude; // широта
+    public float lontitude; // долгота
+    public float altitude; // высота
+    //public string Timestamp;
 
-    public LatLong(float lat, float lon, float alt)
+    public LocationMarkerData(float lat, float lon, float alt)
     {
-        this.lat = lat;
-        this.lon = lon;
-        this.alt = alt;
+        this.latitude = lat;
+        this.lontitude = lon;
+        this.altitude = alt;
+    }
+
+    public LocationMarkerData(float lat, float lon)
+    {
+        this.latitude = lat;
+        this.lontitude = lon;
+        this.altitude = 0f;
     }
 }
