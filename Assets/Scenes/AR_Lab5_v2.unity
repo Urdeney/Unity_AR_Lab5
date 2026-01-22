@@ -1560,7 +1560,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   markerPrefab: {fileID: 4409555327275709708, guid: 644785430e5c7184c870eaa7ef1707da, type: 3}
   arrowMarker: {fileID: 1081938666}
-  maxDistance: 200
+  maxDistance: 100
   logsTxtField: {fileID: 1797776537}
   _database:
     Markers: []
